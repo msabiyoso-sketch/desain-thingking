@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir — Wedangan Talok'an</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Login Kasir -->
+  <div id="login-view" style="max-width:400px; margin:70px auto; padding:0 16px;">
+    <div class="card" style="padding:26px;">
+      <h1 style="color:var(--primary); font-size:1.4rem; font-weight:800; text-align:center;">Wedangan Talok'an</h1>
+      <p style="text-align:center; color:var(--muted); font-size:0.86rem; margin-bottom:18px;">Login Kasir</p>
+
+      <div style="margin-bottom:12px;">
+        <label style="font-size:0.82rem; font-weight:700;">Username</label>
+        <input type="text" id="login-username" class="input" placeholder="kasir" autocomplete="username" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:0.82rem; font-weight:700;">Password</label>
+        <input type="password" id="login-password" class="input" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button id="login-btn" class="btn btn-primary btn-block">Masuk Dashboard Kasir</button>
+    </div>
+  </div>
+
+  <!-- Dashboard Kasir Terpadu -->
+  <div id="kasir-app" class="kasir-layout hidden">
+    <aside class="kasir-sidebar no-print">
+      <div class="kasir-brand">
+        <h1>Wedangan Talok'an</h1>
+        <p id="kasir-user-label">Kasir</p>
+      </div>
+      <button class="nav-btn active" data-tab="orders"><span>Pesanan Masuk</span> <span id="nav-badge-new" class="badge badge-danger hidden">0</span></button>
+      <button class="nav-btn" data-tab="prep">Persiapan Makanan</button>
+      <button class="nav-btn" data-tab="tables">Meja &amp; QR Code</button>
+      <button class="nav-btn" data-tab="menu">Manajemen Menu</button>
+      <button class="nav-btn" data-tab="history">Riwayat Transaksi</button>
+      <button class="nav-btn" data-tab="reports">Laporan Penjualan</button>
+      <button class="nav-btn" data-tab="settings">Pengaturan</button>
+      <div style="margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12);">
+        <button id="logout-btn" class="nav-btn" style="width:100%; color:#fbdcb9;">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="kasir-main">
+      <div class="kasir-topbar no-print">
+        <h2 id="tab-title" style="color:var(--primary); font-weight:800;">Pesanan Masuk</h2>
+        <button id="refresh-btn" class="btn btn-outline btn-sm">↻ Perbarui Data</button>
+      </div>
+
+      <!-- 1. PESANAN MASUK -->
+      <section id="tab-orders" class="tab-panel">
+        <div class="card" style="display:flex; gap:8px; flex-wrap:wrap;" id="order-filters">
+          <button class="btn btn-primary btn-sm" data-filter="all">Semua</button>
+          <button class="btn btn-outline btn-sm" data-filter="baru">Pesanan Baru</button>
+          <button class="btn btn-outline btn-sm" data-filter="unpaid">Menunggu Pembayaran</button>
+          <button class="btn btn-outline btn-sm" data-filter="paid">Sudah Dibayar</button>
+          <button class="btn btn-outline btn-sm" data-filter="diproses">Sedang Disiapkan</button>
+          <button class="btn btn-outline btn-sm" data-filter="siap">Siap Diambil</button>
+          <button class="btn btn-outline btn-sm" data-filter="selesai">Selesai</button>
+        </div>
+        <div id="orders-list"></div>
+      </section>
+
+      <!-- 3. PERSIAPAN MAKANAN -->
+      <section id="tab-prep" class="tab-panel hidden">
+        <div id="prep-orders-list"></div>
+      </section>
+
+      <!-- 5. MEJA & QR CODE -->
+      <section id="tab-tables" class="tab-panel hidden">
+        <div class="card no-print" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div style="display:flex; gap:8px;">
+            <input type="number" id="new-table-num" class="input" placeholder="No Meja (misal 11)" style="width:160px;" />
+            <button id="add-table-btn" class="btn btn-primary btn-sm">+ Tambah Meja</button>
+          </div>
+          <button id="print-all-qr-btn" class="btn btn-accent btn-sm">🖨️ Cetak / Simpan PDF Semua QR</button>
+        </div>
+        <div id="tables-grid" class="table-grid-10 no-print"></div>
+        <div id="table-session-detail" class="card hidden no-print" style="margin-top:16px;"></div>
+        <div id="qr-print-sheet" class="print-only"></div>
+      </section>
+
+      <!-- 6. MANAJEMEN MENU -->
+      <section id="tab-menu" class="tab-panel hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Tambah Menu Baru</h3>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; align-items:end;">
+            <div>
+              <label style="font-size:0.78rem; font-weight:700;">Nama Menu</label>
+              <input type="text" id="new-prod-name" class="input" placeholder="Contoh: Wedang Jahe" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700;">Kategori</label>
+              <select id="new-prod-cat" class="select"></select>
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700;">Harga (kosong = belum diatur)</label>
+              <input type="number" id="new-prod-price" class="input" placeholder="3000" min="0" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700;">Satuan</label>
+              <input type="text" id="new-prod-unit" class="input" value="porsi" placeholder="porsi / tusuk / gelas" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem; font-weight:700;">Persiapan</label>
+              <select id="new-prod-prep" class="select">
+                <option value="Minuman">Minuman (Kasir)</option>
+                <option value="Nasi">Nasi (Siap)</option>
+                <option value="Sate">Sate (Dibakar)</option>
+                <option value="Camilan">Camilan</option>
+              </select>
+            </div>
+            <button id="add-prod-btn" class="btn btn-primary">+ Tambah Menu</button>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+            <input type="text" id="new-cat-name" class="input" placeholder="Tambah kategori baru..." style="max-width:220px;" />
+            <button id="add-cat-btn" class="btn btn-outline btn-sm">+ Kategori</button>
+          </div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <div id="menu-admin-table"></div>
+        </div>
+      </section>
+
+      <!-- 7. RIWAYAT TRANSAKSI -->
+      <section id="tab-history" class="tab-panel hidden">
+        <div class="card" style="overflow-x:auto;">
+          <div id="history-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- 8. LAPORAN PENJUALAN -->
+      <section id="tab-reports" class="tab-panel hidden">
+        <div class="card" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div style="display:flex; gap:8px;" id="report-period-btns">
+            <button class="btn btn-primary btn-sm" data-period="daily">Harian</button>
+            <button class="btn btn-outline btn-sm" data-period="weekly">Mingguan</button>
+            <button class="btn btn-outline btn-sm" data-period="monthly">Bulanan</button>
+          </div>
+          <a href="/api/kasir/reports/csv" class="btn btn-accent btn-sm">⬇ Ekspor Excel (.xls)</a>
+        </div>
+        <div id="report-summary-cards" class="stats-grid"></div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Penjualan Berdasarkan Menu</h3>
+          <div id="report-by-menu"></div>
+        </div>
+      </section>
+
+      <!-- 9. PENGATURAN -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Pengaturan Usaha</h3>
+          <div style="margin-bottom:12px; max-width:360px;">
+            <label style="font-size:0.82rem; font-weight:700;">Nama Usaha</label>
+            <input type="text" id="set-biz-name" class="input" />
+          </div>
+          <button id="save-settings-btn" class="btn btn-primary btn-sm">Simpan Pengaturan</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Akun Kasir</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; max-width:540px;">
+            <input type="text" id="new-kasir-user" class="input" placeholder="Username baru" style="flex:1;" />
+            <input type="text" id="new-kasir-name" class="input" placeholder="Nama lengkap" style="flex:1;" />
+            <input type="password" id="new-kasir-pass" class="input" placeholder="Password (min 6)" style="flex:1;" />
+            <button id="add-kasir-btn" class="btn btn-outline btn-sm">+ Tambah Kasir</button>
+          </div>
+          <div id="cashier-users-list" style="margin-top:12px; font-size:0.86rem;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Pembayaran -->
+  <div id="pay-modal" class="modal-backdrop hidden no-print">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Konfirmasi Pembayaran</h3>
+        <button class="btn btn-outline btn-sm" onclick="closePayModal()">&times;</button>
+      </div>
+      <div id="pay-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Area Cetak Struk -->
+  <div id="receipt-area" class="print-only" style="max-width:300px; margin:0 auto; font-family:monospace; font-size:12px;"></div>
+
+  <script src="/js/kasir.js"></script>
+</body>
+</html>

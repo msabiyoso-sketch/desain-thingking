@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu — Wedangan Talok'an</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="customer-shell">
+    <header class="customer-header">
+      <div class="customer-header-top">
+        <h1 id="biz-name">Wedangan Talok'an</h1>
+        <span class="table-badge" id="table-display">MEJA --</span>
+      </div>
+      <p class="customer-guide">Pilih menu yang diinginkan, isi catatan bila perlu, lalu tekan <strong>LANJUTKAN PESANAN</strong>.</p>
+    </header>
+
+    <!-- Status Sesi Meja & Pesanan Aktif -->
+    <section id="session-box" class="session-box hidden"></section>
+
+    <!-- Kategori -->
+    <nav id="cat-bar" class="cat-bar"></nav>
+
+    <!-- Daftar Menu -->
+    <main id="menu-list" class="menu-list"></main>
+  </div>
+
+  <!-- Keranjang Melayang -->
+  <div id="cart-bar" class="cart-floating hidden">
+    <div>
+      <div id="cart-summary-count" style="font-size:0.78rem; color:var(--secondary);">0 item</div>
+      <div id="cart-summary-total" style="font-weight:800; font-size:1.05rem;">Rp 0</div>
+    </div>
+    <button id="open-cart-btn" class="btn btn-accent">LANJUTKAN PESANAN &rarr;</button>
+  </div>
+
+  <!-- Modal Keranjang & Konfirmasi -->
+  <div id="cart-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Keranjang &amp; Konfirmasi</h3>
+        <button id="close-cart-btn" class="btn btn-outline btn-sm">&times;</button>
+      </div>
+
+      <div style="background:var(--secondary); padding:9px 12px; border-radius:8px; margin-bottom:12px; font-weight:700;">
+        Meja: <span id="confirm-table-name">-</span>
+      </div>
+
+      <div id="cart-items-container"></div>
+
+      <div style="margin-top:12px;">
+        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Atas Nama Pembeli</label>
+        <input type="text" id="customer-name" class="input" placeholder="Contoh: Mas Budi / Mbak Sari" maxlength="60" />
+      </div>
+
+      <div style="margin-top:12px;">
+        <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">Catatan Pesanan (Opsional)</label>
+        <textarea id="order-notes" class="textarea" rows="2" placeholder="Contoh: Es teh manis sedang, sate usus dibakar agak kering"></textarea>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label style="font-size:0.82rem; font-weight:700; display:block;">Metode Pembayaran</label>
+        <div style="margin-top:6px; padding:12px; background:var(--secondary); border:1.5px solid var(--accent); border-radius:8px;">
+          <strong style="color:var(--primary); display:block;">💵 Pembayaran Tunai (CASH di Kasir)</strong>
+          <p style="font-size:0.82rem; color:var(--text); margin-top:6px; line-height:1.45;">
+            Silakan tunggu pesanan Anda disiapkan terlebih dahulu. Setelah pesanan jadi, Anda akan <strong>dipanggil sesuai nomor meja</strong> untuk membayar di kasir sekaligus mengambil makanan/minuman Anda.
+          </p>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1.5px solid var(--border);">
+        <strong>Total Pembayaran</strong>
+        <strong id="confirm-total" style="font-size:1.15rem; color:var(--accent);">Rp 0</strong>
+      </div>
+
+      <button id="submit-order-btn" class="btn btn-primary btn-block" style="margin-top:12px; padding:12px;">
+        KONFIRMASI &amp; KIRIM PESANAN
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Sukses Order -->
+  <div id="success-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="text-align:center;">
+      <h3 style="color:var(--success); margin-bottom:6px;">Pesanan Berhasil Dikirim!</h3>
+      <p style="font-size:0.86rem; color:var(--muted);">Nomor Order Anda:</p>
+      <div id="success-order-num" style="font-size:1.4rem; font-weight:800; color:var(--primary); margin:6px 0;">ORDER-001</div>
+      <p id="success-instruction" style="font-size:0.88rem; background:var(--secondary); padding:12px; border-radius:8px; margin:12px 0;">
+        Silakan menuju <strong>kasir</strong> untuk melakukan pembayaran dan mengambil pesanan setelah siap.
+      </p>
+      <button id="close-success-btn" class="btn btn-primary btn-block">Oke, Mengerti</button>
+    </div>
+  </div>
+
+  <script src="/js/customer.js"></script>
+</body>
+</html>
