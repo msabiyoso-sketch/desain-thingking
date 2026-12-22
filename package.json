@@ -7,6 +7,9 @@
     "start": "node server.js",
     "test": "node --test tests/system.test.js"
   },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
