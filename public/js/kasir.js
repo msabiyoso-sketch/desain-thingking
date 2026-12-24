@@ -212,10 +212,11 @@ async function loadOrders() {
       ${o.notes ? `<div style="font-size:0.82rem; background:var(--warning-bg); padding:6px 10px; border-radius:6px; margin-bottom:8px;">Catatan: ${escapeHtml(o.notes)}</div>` : ''}
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <strong>Total: ${formatRp(o.total_amount)}</strong>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="showOrderDetail(${o.id})">Detail Rincian</button>
           ${o.payment_status === 'UNPAID' ? `<button class="btn btn-accent btn-sm" onclick="openPayModal(${o.id})">Proses Bayar</button>` : ''}
           ${o.payment_status === 'PAID' && o.prep_status === 'SIAP_DIAMBIL' ? `<button class="btn btn-success btn-sm" onclick="completeOrder(${o.id})">Selesai Diambil</button>` : ''}
+          <button class="btn btn-danger-outline btn-sm" onclick="deleteSingleOrder(${o.id}, '${escapeHtml(o.order_number)}')">Hapus</button>
         </div>
       </div>
     </div>`
@@ -244,6 +245,28 @@ async function loadPayments() {
     )
     .join('');
 }
+
+document.getElementById('reset-all-orders-btn').addEventListener('click', async () => {
+  if (!confirm('Hapus SEMUA data pembelian/pesanan uji coba? Data menu, meja, dan akun kasir tetap aman.')) return;
+  try {
+    await api('/api/kasir/orders/reset-all', { method: 'POST' });
+    toast('Semua data pembelian berhasil direset.', 'success');
+    refreshCurrentTab();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+});
+
+window.deleteSingleOrder = async function (orderId, orderNumber) {
+  if (!confirm(`Hapus pesanan ${orderNumber}?`)) return;
+  try {
+    await api(`/api/kasir/orders/${orderId}`, { method: 'DELETE' });
+    toast(`Pesanan ${orderNumber} dihapus.`, 'success');
+    refreshCurrentTab();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+};
 
 window.showOrderDetail = async function (orderId) {
   const { orders } = await api('/api/kasir/orders?filter=all');

@@ -322,6 +322,44 @@ function createApp(db) {
     res.json({ ok: true });
   });
 
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
+  });
+
   app.get('/api/kasir/me', (req, res) => {
     const cookies = parseCookies(req.headers.cookie);
     const session = getCashierSession(cookies[SESSION_COOKIE_NAME]);
@@ -499,6 +537,44 @@ function createApp(db) {
     res.json({ ok: true });
   });
 
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
+  });
+
   // Pelanggan sudah mengambil pesanan -> SELESAI (sesi meja tetap aktif sampai ditutup kasir saat pelanggan pulang)
   app.post('/api/kasir/orders/:orderId/complete', requireCashier, (req, res) => {
     const orderId = Number(req.params.orderId);
@@ -512,6 +588,44 @@ function createApp(db) {
     logTransaction(db, 'CASHIER', req.cashier.userId, 'COMPLETE_ORDER', 'ORDER', order.order_number, {});
 
     res.json({ ok: true });
+  });
+
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
   });
 
   // ==================== MEJA & QR CODE ====================
@@ -573,6 +687,44 @@ function createApp(db) {
     res.json({ ok: true });
   });
 
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
+  });
+
   app.get('/api/kasir/tables/:id/qr', requireCashier, async (req, res) => {
     const id = Number(req.params.id);
     const table = db.prepare('SELECT * FROM tables WHERE id = ?').get(id);
@@ -602,6 +754,44 @@ function createApp(db) {
     db.prepare("UPDATE table_sessions SET status = 'CLOSED', closed_at = datetime('now') WHERE id = ?").run(sessionId);
     logTransaction(db, 'CASHIER', req.cashier.userId, 'CLOSE_SESSION', 'TABLE_SESSION', sessionId, { tableId: session.table_id });
     res.json({ ok: true });
+  });
+
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
   });
 
   // ==================== MANAJEMEN MENU & KATEGORI ====================
@@ -686,6 +876,44 @@ function createApp(db) {
     );
 
     res.json({ ok: true });
+  });
+
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
   });
 
   // ==================== RIWAYAT & LAPORAN ====================
@@ -819,6 +1047,44 @@ function createApp(db) {
     res.json({ ok: true });
   });
 
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
+  });
+
   app.post('/api/kasir/users', requireCashier, (req, res) => {
     const { username, password, fullName } = req.body || {};
     if (!username || !password || String(password).length < 6) {
@@ -858,6 +1124,44 @@ function createApp(db) {
     }
     db.prepare('DELETE FROM users WHERE id = ?').run(id);
     res.json({ ok: true });
+  });
+
+  // Hapus satu pesanan (untuk membersihkan data uji coba)
+  app.delete('/api/kasir/orders/:orderId', requireCashier, (req, res) => {
+    const orderId = Number(req.params.orderId);
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
+
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.prepare('DELETE FROM payments WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM order_items WHERE order_id = ?').run(orderId);
+      db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+      db.prepare('UPDATE table_sessions SET total_bill = MAX(0, total_bill - ?) WHERE id = ?').run(order.total_amount, order.session_id);
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'DELETE_ORDER', 'ORDER', order.order_number, {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal menghapus pesanan.' });
+    }
+  });
+
+  // Reset semua data pembelian/pesanan uji coba (menu, meja, dan akun kasir tetap aman)
+  app.post('/api/kasir/orders/reset-all', requireCashier, (req, res) => {
+    try {
+      db.exec('BEGIN IMMEDIATE;');
+      db.exec('DELETE FROM payments;');
+      db.exec('DELETE FROM order_items;');
+      db.exec('DELETE FROM orders;');
+      db.exec('DELETE FROM table_sessions;');
+      logTransaction(db, 'CASHIER', req.cashier.userId, 'RESET_ALL_ORDERS', 'SYSTEM', 'ALL', {});
+      db.exec('COMMIT;');
+      res.json({ ok: true });
+    } catch (err) {
+      try { db.exec('ROLLBACK;'); } catch {}
+      res.status(400).json({ error: err.message || 'Gagal mereset data pembelian.' });
+    }
   });
 
   return app;

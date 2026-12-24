@@ -53,14 +53,17 @@
 
       <!-- 1. PESANAN MASUK -->
       <section id="tab-orders" class="tab-panel">
-        <div class="card" style="display:flex; gap:8px; flex-wrap:wrap;" id="order-filters">
-          <button class="btn btn-primary btn-sm" data-filter="all">Semua</button>
-          <button class="btn btn-outline btn-sm" data-filter="baru">Pesanan Baru</button>
-          <button class="btn btn-outline btn-sm" data-filter="unpaid">Menunggu Pembayaran</button>
-          <button class="btn btn-outline btn-sm" data-filter="paid">Sudah Dibayar</button>
-          <button class="btn btn-outline btn-sm" data-filter="diproses">Sedang Disiapkan</button>
-          <button class="btn btn-outline btn-sm" data-filter="siap">Siap Diambil</button>
-          <button class="btn btn-outline btn-sm" data-filter="selesai">Selesai</button>
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" id="order-filters">
+            <button class="btn btn-primary btn-sm" data-filter="all">Semua</button>
+            <button class="btn btn-outline btn-sm" data-filter="baru">Pesanan Baru</button>
+            <button class="btn btn-outline btn-sm" data-filter="unpaid">Menunggu Pembayaran</button>
+            <button class="btn btn-outline btn-sm" data-filter="paid">Sudah Dibayar</button>
+            <button class="btn btn-outline btn-sm" data-filter="diproses">Sedang Disiapkan</button>
+            <button class="btn btn-outline btn-sm" data-filter="siap">Siap Diambil</button>
+            <button class="btn btn-outline btn-sm" data-filter="selesai">Selesai</button>
+          </div>
+          <button id="reset-all-orders-btn" class="btn btn-danger-outline btn-sm">🗑️ Reset Semua Data Pembelian</button>
         </div>
         <div id="orders-list"></div>
       </section>
